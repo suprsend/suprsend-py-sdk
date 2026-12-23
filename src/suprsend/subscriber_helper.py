@@ -147,7 +147,7 @@ class _SubscriberInternalHelper:
     def _set_timezone(self, timezone: str, caller: str) -> None:
         self.__dict_set[KEY_TIMEZONE] = timezone
 
-    def __add_identity(self, key: str, val: str | Any, kwargs: dict[str, Any], caller: str) -> None:
+    def __add_identity(self, key: str, val: Any, kwargs: dict[str, Any], caller: str) -> None:
         new_caller = f"{caller}:{key}"
         if key == IDENT_KEY_EMAIL:
             self._add_email(val, caller=new_caller)
@@ -173,7 +173,7 @@ class _SubscriberInternalHelper:
         elif key == IDENT_KEY_MS_TEAMS:
             self._add_ms_teams(val, caller=new_caller)
 
-    def __remove_identity(self, key: str, val: str | Any, kwargs: dict[str, Any], caller: str) -> None:
+    def __remove_identity(self, key: str, val: Any, kwargs: dict[str, Any], caller: str) -> None:
         new_caller = f"{caller}:{key}"
         if key == IDENT_KEY_EMAIL:
             self._remove_email(val, caller=new_caller)

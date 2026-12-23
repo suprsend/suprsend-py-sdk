@@ -148,7 +148,7 @@ class BulkUsersEdit:
                 # Don't forget to break. As current loop must not continue further
                 break
 
-    def append(self, *users: Any) -> None:
+    def append(self, *users: UserEdit) -> None:
         if not users:
             return
         for u in users:

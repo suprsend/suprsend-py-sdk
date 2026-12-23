@@ -1,7 +1,7 @@
 import json
 import platform
 from datetime import datetime, timezone
-from typing import Any, TypedDict, cast
+from typing import Any, NotRequired, TypedDict, cast
 from warnings import warn
 
 import requests
@@ -29,7 +29,7 @@ from .workflows_bulk import BulkWorkflowsFactory
 
 class AppInfo(TypedDict):
     name: str
-    version: str | None
+    version: NotRequired[str | None]
 
 
 def _format_app_info(info: AppInfo | None) -> str:

@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from requests import Response
@@ -23,7 +23,7 @@ class SuprsendError(Exception):
 
 
 class SuprsendAPIException(SuprsendError):
-    response: Optional["Response"] = None
+    response: "Response | None" = None
     message = "unknown error"
 
     def __init__(self, response: "Response") -> None:

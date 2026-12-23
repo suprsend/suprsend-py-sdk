@@ -72,8 +72,8 @@ def log_http_exchange(
     method: str,
     url: str,
     req_headers: dict[str, Any] | None = None,
-    req_body: Any | None = None,
-    resp: Any | None = None,
+    req_body: Any = None,
+    resp: Any = None,
     error: BaseException | None = None,
 ) -> None:
     if not ss_logger.isEnabledFor(logging.DEBUG):

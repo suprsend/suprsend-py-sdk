@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, overload
 
 from .exception import SuprsendAPIException, SuprsendValidationError
 from .user_edit import UserEdit
@@ -69,6 +69,18 @@ class UsersApi:
             raise SuprsendAPIException(resp)
         # if no error, return success response
         return {"success": True, "status": "success", "status_code": resp.status_code, "message": resp.text}
+
+    @overload
+    def edit(self, edit_ins_or_distinct_id: UserEdit, *, options: dict[str, Any] | None = None) -> dict[str, Any]: ...
+
+    @overload
+    def edit(
+        self,
+        edit_ins_or_distinct_id: str,
+        edit_payload: dict[str, Any] | None = None,
+        tenant_id: str | None = None,
+        options: dict[str, Any] | None = None,
+    ) -> dict[str, Any]: ...
 
     def edit(
         self,

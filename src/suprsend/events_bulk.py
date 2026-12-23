@@ -189,7 +189,7 @@ class BulkEvents:
                 # Don't forget to break. As current loop must not continue further
                 break
 
-    def append(self, *events: Any) -> None:
+    def append(self, *events: Event) -> None:
         if not events:
             return
         for ev in events:

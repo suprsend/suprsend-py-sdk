@@ -188,7 +188,7 @@ class BulkSubscribers:
                 # Don't forget to break. As current loop must not continue further
                 break
 
-    def append(self, *subscribers: Any) -> None:
+    def append(self, *subscribers: Subscriber) -> None:
         if not subscribers:
             return
         for sub in subscribers:

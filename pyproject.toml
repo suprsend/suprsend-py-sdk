@@ -52,5 +52,5 @@ cache_dir = ".mypy_cache"
 
 # Whole package is strict (no ignore_errors baseline). Keep new code strict.
 [[tool.mypy.overrides]]
-module = ["suprsend.*"]
+module = ["suprsend", "suprsend.*"]
 strict = true

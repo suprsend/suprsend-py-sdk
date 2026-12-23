@@ -175,7 +175,7 @@ class BulkWorkflows:
                 # Don't forget to break. As current loop must not continue further
                 break
 
-    def append(self, *workflows: Any) -> None:
+    def append(self, *workflows: Workflow) -> None:
         if not workflows:
             return
         for wf in workflows:

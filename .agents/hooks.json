@@ -1,0 +1,16 @@
+{
+    "block-sensitive-files": {
+        "PreToolUse": [
+            {
+                "matcher": "read_file|run_command",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "python3 ./block_files.py",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ]
+    }
+}

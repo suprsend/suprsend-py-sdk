@@ -1,7 +1,7 @@
 import base64
 import mimetypes
 import os
-from typing import Any, cast
+from typing import Any
 
 from .logger import ss_logger
 
@@ -15,7 +15,8 @@ except ImportError:
 
 def _detect_mime_type(file_path: str) -> str:
     if _has_magic:
-        return cast(str, magic.from_file(file_path, mime=True))
+        mime: str = magic.from_file(file_path, mime=True)
+        return mime
     mime_type, _ = mimetypes.guess_type(file_path)
     return mime_type or "application/octet-stream"
 

@@ -160,7 +160,7 @@ class SubscriberListsApi:
             raise SuprsendAPIException(resp)
         return cast(dict[str, Any], resp.json())
 
-    def add(self, list_id: str, distinct_ids: list[Any], options: dict[str, Any] | None = None) -> dict[str, Any]:
+    def add(self, list_id: str, distinct_ids: list[str], options: dict[str, Any] | None = None) -> dict[str, Any]:
         list_id = self._validate_list_id(list_id)
         if not isinstance(distinct_ids, (list,)):
             raise SuprsendValidationError("distinct_ids must be list of strings")
@@ -177,7 +177,7 @@ class SubscriberListsApi:
             raise SuprsendAPIException(resp)
         return cast(dict[str, Any], resp.json())
 
-    def remove(self, list_id: str, distinct_ids: list[Any], options: dict[str, Any] | None = None) -> dict[str, Any]:
+    def remove(self, list_id: str, distinct_ids: list[str], options: dict[str, Any] | None = None) -> dict[str, Any]:
         list_id = self._validate_list_id(list_id)
         if not isinstance(distinct_ids, (list,)):
             raise SuprsendValidationError("distinct_ids must be list of strings")
@@ -279,7 +279,7 @@ class SubscriberListsApi:
         return cast(dict[str, Any], resp.json())
 
     def add_to_version(
-        self, list_id: str, version_id: str, distinct_ids: list[Any], options: dict[str, Any] | None = None
+        self, list_id: str, version_id: str, distinct_ids: list[str], options: dict[str, Any] | None = None
     ) -> dict[str, Any]:
         list_id = self._validate_list_id(list_id)
         if not isinstance(distinct_ids, (list,)):
@@ -299,7 +299,7 @@ class SubscriberListsApi:
         return cast(dict[str, Any], resp.json())
 
     def remove_from_version(
-        self, list_id: str, version_id: str, distinct_ids: list[Any], options: dict[str, Any] | None = None
+        self, list_id: str, version_id: str, distinct_ids: list[str], options: dict[str, Any] | None = None
     ) -> dict[str, Any]:
         list_id = self._validate_list_id(list_id)
         if not isinstance(distinct_ids, (list,)):

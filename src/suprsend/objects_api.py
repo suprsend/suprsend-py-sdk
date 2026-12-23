@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, overload
 
 from .exception import SuprsendAPIException, SuprsendValidationError
 from .object_edit import ObjectEdit
@@ -19,7 +19,7 @@ class ObjectsApi:
             raise SuprsendValidationError("missing object_type")
         return object_type.strip()
 
-    def _validate_object_id(self, object_id: str | None) -> str:
+    def _validate_object_id(self, object_id: str) -> str:
         if not object_id or not isinstance(object_id, (str,)) or not object_id.strip():
             raise SuprsendValidationError("missing object_id")
         return object_id.strip()
@@ -36,7 +36,7 @@ class ObjectsApi:
             raise SuprsendAPIException(resp)
         return cast(dict[str, Any], resp.json())
 
-    def detail_url(self, object_type: str, object_id: str | None) -> str:
+    def detail_url(self, object_type: str, object_id: str) -> str:
         object_type = self._validate_object_type(object_type)
         object_type_encoded = urlencode_path_param(object_type)
         # --
@@ -61,6 +61,17 @@ class ObjectsApi:
             raise SuprsendAPIException(resp)
         return cast(dict[str, Any], resp.json())
 
+    @overload
+    def edit(self, edit_ins_or_object_type: ObjectEdit) -> dict[str, Any]: ...
+
+    @overload
+    def edit(
+        self,
+        edit_ins_or_object_type: str,
+        object_id: str,
+        edit_payload: dict[str, Any] | None = None,
+    ) -> dict[str, Any]: ...
+
     def edit(
         self,
         edit_ins_or_object_type: ObjectEdit | str,
@@ -75,7 +86,7 @@ class ObjectsApi:
         else:
             object_type = edit_ins_or_object_type
             payload = edit_payload or {}
-            url = self.detail_url(object_type, object_id)
+            url = self.detail_url(object_type, object_id or "")
         # ---
         resp = self.config.request("PATCH", url, payload)
         if resp.status_code >= 400:
