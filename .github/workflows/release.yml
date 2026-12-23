@@ -6,6 +6,10 @@ on:
       - 'v*'
     branches:
       - main
+    # the bot PR that bumps RELEASED_VERSION must not trigger a release run
+    # (path filters are not evaluated for tag pushes)
+    paths-ignore:
+      - 'RELEASED_VERSION'
 
 jobs:
   build:
@@ -44,11 +48,10 @@ jobs:
           python -m build
 
       - name: Create change log
-        run: |
-          echo "Release ${{ github.ref_name }}" > dist/CHANGELOG.md
-          echo "" >> dist/CHANGELOG.md
-          echo "Changes:" >> dist/CHANGELOG.md
-          git log --pretty=format:"- %s" $(git describe --tags --abbrev=0)..HEAD >> dist/CHANGELOG.md
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python scripts/release_notes.py changelog "$TAG" --output dist/CHANGELOG.md
 
       - name: Store the distribution packages
         uses: actions/upload-artifact@v4
@@ -67,8 +70,15 @@ jobs:
     permissions:
       id-token: write
       contents: write
+      pull-requests: write
 
     steps:
+    # Checked out into a subdir so it doesn't clean the downloaded dist/.
+    - name: Checkout (for release scripts)
+      uses: actions/checkout@v4
+      with:
+        path: repo
+
     - name: Download all the dists
       uses: actions/download-artifact@v4
       with:
@@ -109,17 +119,11 @@ jobs:
           > public_key.pem
 
     - name: Create GitHub Release
-      uses: softprops/action-gh-release@v2
-      with:
-        files: |
-          dist/*.tar.gz
-          dist/*.whl
-          dist/checksums.txt
-          dist/checksums.txt.sig
-          dist/public_key.pem
-        body_path: dist/CHANGELOG.md
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_REPO: ${{ github.repository }}
+        TAG: ${{ github.ref_name }}
+      run: repo/scripts/release.sh gh-release "$TAG"
 
     - name: Remove checksums and signatures from the distribution directory
       run: |
@@ -127,6 +131,14 @@ jobs:
 
     - name: Publish distribution to PyPI
       uses: pypa/gh-action-pypi-publish@release/v1
+
+    # Runs last so a failure here can't block the release or the PyPI publish.
+    - name: Raise PR to update RELEASED_VERSION
+      working-directory: repo
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TAG: ${{ github.ref_name }}
+      run: scripts/release.sh bump-pr "$TAG"
 
   publish-to-testpypi:
     name: Publish Python distribution to TestPyPI
@@ -145,7 +157,7 @@ jobs:
 
     - name: clean up pgk dists
       run: |
-        rm dist/CHANGELOG.md
+        rm -f dist/CHANGELOG.md
     
     - name: Publish distribution to TestPyPI
       uses: pypa/gh-action-pypi-publish@release/v1
