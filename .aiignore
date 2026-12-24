@@ -1,2 +1,3 @@
 .env
 main_*.py
+main_internal/

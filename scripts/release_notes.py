@@ -7,6 +7,7 @@ Usage:
 
 RELEASED_VERSION holds a single line: RELEASED_VERSION=<semver>
 """
+
 import argparse
 import re
 import subprocess
@@ -38,15 +39,16 @@ def read_released():
 
 
 def existing_tags():
-    out = subprocess.run(["git", "tag", "--list", "v*"], check=True,
-                         capture_output=True, text=True).stdout.split()
+    out = subprocess.run(["git", "tag", "--list", "v*"], check=True, capture_output=True, text=True).stdout.split()
     return [parse(t) for t in out if SEMVER.fullmatch(t)]
 
 
 def commits(prev_tag, new_tag):
     out = subprocess.run(
         ["git", "log", "--pretty=format:- %s", f"{prev_tag}..{new_tag}"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout
     return out
 

@@ -121,6 +121,7 @@ ENV/
 env.bak/
 venv.bak/
 main_*.py
+main_internal/
 plan_*.md
 
 # Spyder project settings

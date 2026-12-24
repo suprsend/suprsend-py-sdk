@@ -1,5 +1,7 @@
 include pyproject.toml
 recursive-include src *.json
+include src/suprsend/py.typed
 prune scripts
 prune .github
+prune .agents
 exclude RELEASED_VERSION

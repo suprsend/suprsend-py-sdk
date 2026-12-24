@@ -18,22 +18,22 @@ def test_request():
         ],
         "delivery": {
             "smart": False,
-            "mandatory_channels": ["email"]
+            "mandatory_channels": ["email"],
         },
         "data": {
             "event": {
                 "location": {
-                    "city": 'mumbai'
+                    "city": "mumbai",
                 },
-                "city": 'mumbai',
+                "city": "mumbai",
                 "amount": "$10",
-                "product_name": "Product A"
+                "product_name": "Product A",
             },
             "template": {
                 "first_name": "User",
-                "spend_amount": "$10"
-            }
-        }
+                "spend_amount": "$10",
+            },
+        },
     }
     wf = Workflow(body=workflow_body)
     resp = supr_client.trigger_workflow(wf)
