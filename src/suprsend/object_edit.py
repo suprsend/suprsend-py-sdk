@@ -1,11 +1,13 @@
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, overload
 
 from .logger import ss_logger
 from .object_edit_internal_helper import _ObjectEditInternalHelper
 
 if TYPE_CHECKING:
     from .sdkinstance import Suprsend
+
+_UNSET = object()
 
 
 class ObjectEdit:
@@ -48,11 +50,17 @@ class ObjectEdit:
         if resp["operation"]:
             self.operations.append(resp["operation"])
 
-    def append(self, arg1: str | dict[str, Any], arg2: Any = None) -> None:
+    @overload
+    def append(self, arg1: str, arg2: Any) -> None: ...
+
+    @overload
+    def append(self, arg1: dict[str, Any]) -> None: ...
+
+    def append(self, arg1: str | dict[str, Any], arg2: Any = _UNSET) -> None:
         """
         Usage:
         1. append(k, v)
-        2. append({k1: v1, k2, v2})
+        2. append({k1: v1, k2: v2})
 
         :param arg1: one of [str, dict]
         :param arg2: required if arg1 is string
@@ -63,7 +71,7 @@ class ObjectEdit:
             self.__errors.append(f"[{caller}] arg1 must be either string or a dict")
             return
         if isinstance(arg1, (str,)):
-            if arg2 is None:
+            if arg2 is _UNSET:
                 self.__errors.append(f"[{caller}] if arg1 is a string, then arg2 must be passed")
                 return
             else:
@@ -75,10 +83,16 @@ class ObjectEdit:
             # --
             self._collect_operation()
 
-    def set(self, arg1: str | dict[str, Any], arg2: Any = None) -> None:
+    @overload
+    def set(self, arg1: str, arg2: Any) -> None: ...
+
+    @overload
+    def set(self, arg1: dict[str, Any]) -> None: ...
+
+    def set(self, arg1: str | dict[str, Any], arg2: Any = _UNSET) -> None:
         """
         1. set(k, v)
-        2. set({k1: v1, k2, v2})
+        2. set({k1: v1, k2: v2})
 
         :param arg1: required, one of  [str, dict]
         :param arg2: required if arg1 is str
@@ -89,7 +103,7 @@ class ObjectEdit:
             self.__errors.append(f"[{caller}] arg1 must be String or a dict")
             return
         if isinstance(arg1, (str,)):
-            if arg2 is None:
+            if arg2 is _UNSET:
                 self.__errors.append(f"[{caller}] if arg1 is a string, then arg2 must be passed")
                 return
             else:
@@ -101,10 +115,16 @@ class ObjectEdit:
             # --
             self._collect_operation()
 
-    def set_once(self, arg1: str | dict[str, Any], arg2: Any = None) -> None:
+    @overload
+    def set_once(self, arg1: str, arg2: Any) -> None: ...
+
+    @overload
+    def set_once(self, arg1: dict[str, Any]) -> None: ...
+
+    def set_once(self, arg1: str | dict[str, Any], arg2: Any = _UNSET) -> None:
         """
         1. set_once(k, v)
-        2. set_once({k1: v1, k2, v2})
+        2. set_once({k1: v1, k2: v2})
 
         :param arg1: required, one of  [str, dict]
         :param arg2: required if arg1 is str
@@ -115,7 +135,7 @@ class ObjectEdit:
             self.__errors.append(f"[{caller}] arg1 must be String or a dict")
             return
         if isinstance(arg1, (str,)):
-            if arg2 is None:
+            if arg2 is _UNSET:
                 self.__errors.append(f"[{caller}] if arg1 is a string, then arg2 must be passed")
                 return
             else:
@@ -127,10 +147,20 @@ class ObjectEdit:
             # --
             self._collect_operation()
 
-    def increment(self, arg1: str | dict[str, Any], arg2: Any = None) -> None:
+    @overload
+    def increment(self, arg1: str, arg2: int | float) -> None: ...
+
+    @overload
+    def increment(self, arg1: dict[str, int] | dict[str, float] | dict[str, int | float]) -> None: ...
+
+    def increment(
+        self,
+        arg1: str | dict[str, int] | dict[str, float] | dict[str, int | float],
+        arg2: int | float | None = None,
+    ) -> None:
         """
         1. increment(k, v)
-        2. increment({k1: v1, k2, v2})
+        2. increment({k1: v1, k2: v2})
 
         :param arg1: required, one of  [str, dict]
         :param arg2: required if arg1 is str
@@ -153,11 +183,17 @@ class ObjectEdit:
             # --
             self._collect_operation()
 
-    def remove(self, arg1: str | dict[str, Any], arg2: Any = None) -> None:
+    @overload
+    def remove(self, arg1: str, arg2: Any) -> None: ...
+
+    @overload
+    def remove(self, arg1: dict[str, Any]) -> None: ...
+
+    def remove(self, arg1: str | dict[str, Any], arg2: Any = _UNSET) -> None:
         """
         Usage:
         1. remove(k, v)
-        2. remove({k1: v1, k2, v2})
+        2. remove({k1: v1, k2: v2})
 
         :param arg1: one of [str, dict]
         :param arg2: required if arg1 is string
@@ -168,7 +204,7 @@ class ObjectEdit:
             self.__errors.append(f"[{caller}] arg1 must be either string or a dict")
             return
         if isinstance(arg1, (str,)):
-            if arg2 is None:
+            if arg2 is _UNSET:
                 self.__errors.append(f"[{caller}] if arg1 is a string, then arg2 must be passed")
                 return
             else:

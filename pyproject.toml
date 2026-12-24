@@ -25,11 +25,6 @@ docstring-code-format = false
 [tool.ruff.lint]
 # Minimal, behaviour-neutral set (syntax/runtime errors, pyflakes, import sorting, implicit Optional).
 select = ["E4", "E7", "E9", "F", "I", "RUF013"]  # RUF013: implicit Optional
-ignore = [
-    # Baseline debt with no safe autofix; remove one entry per follow-up PR.
-    "F841",  # unused-variable: 1
-    "E722",  # bare-except: 1
-]
 
 [tool.ruff.lint.per-file-ignores]
 # Re-exports; import order sets the public namespace.

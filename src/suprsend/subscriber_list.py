@@ -1,13 +1,13 @@
 import time
 import uuid
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from .attachment import get_attachment_json
 from .constants import (
     BODY_MAX_APPARENT_SIZE_IN_BYTES,
     BODY_MAX_APPARENT_SIZE_IN_BYTES_READABLE,
 )
-from .exception import InputValueError, SuprsendAPIException, SuprsendValidationError
+from .exception import InputValueError, SuprsendValidationError
 from .logger import ss_logger
 from .utils import (
     get_apparent_list_broadcast_body_size,
@@ -96,13 +96,13 @@ class SubscriberListsApi:
         self.broadcast_url = "{}{}/broadcast/".format(self.config.base_url, self.config.workspace_identifier())
         self.non_error_default_response: dict[str, Any] = {"success": True}
 
-    def _validate_list_id(self, list_id: Any) -> str:
+    def _validate_list_id(self, list_id: object) -> str:
         if not isinstance(list_id, (str,)):
             raise SuprsendValidationError("list_id must be a string")
-        list_id = list_id.strip()
-        if not list_id:
+        cleaned = list_id.strip()
+        if not cleaned:
             raise SuprsendValidationError("missing list_id")
-        return cast(str, list_id)
+        return cleaned
 
     def create(self, payload: dict[str, Any], options: dict[str, Any] | None = None) -> dict[str, Any]:
         if not payload:
@@ -116,10 +116,7 @@ class SubscriberListsApi:
         #
         encoded_options = urlencode_query(options or {})
         url = "{}{}".format(self.subscriber_list_url, (f"?{encoded_options}" if encoded_options else ""))
-        resp = self.config.request("POST", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("POST", url, payload)
 
     def cleaned_limit_offset(self, limit: int, offset: int) -> tuple[int, int]:
         # limit must be 0 < x <= 1000
@@ -136,10 +133,7 @@ class SubscriberListsApi:
         encoded_options = urlencode_query(params)
         url = "{}{}".format(self.subscriber_list_url, (f"?{encoded_options}" if encoded_options else ""))
         # ---
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def __subscriber_list_detail_url(self, list_id: str) -> str:
         list_id = str(list_id).strip()
@@ -155,10 +149,7 @@ class SubscriberListsApi:
             self.__subscriber_list_detail_url(list_id), (f"?{encoded_options}" if encoded_options else "")
         )
         # ---
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def add(self, list_id: str, distinct_ids: list[str], options: dict[str, Any] | None = None) -> dict[str, Any]:
         list_id = self._validate_list_id(list_id)
@@ -172,10 +163,7 @@ class SubscriberListsApi:
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
         # ---
         payload = {"distinct_ids": distinct_ids}
-        resp = self.config.request("POST", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("POST", url, payload)
 
     def remove(self, list_id: str, distinct_ids: list[str], options: dict[str, Any] | None = None) -> dict[str, Any]:
         list_id = self._validate_list_id(list_id)
@@ -189,10 +177,7 @@ class SubscriberListsApi:
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
         # ---
         payload = {"distinct_ids": distinct_ids}
-        resp = self.config.request("POST", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("POST", url, payload)
 
     def delete(self, list_id: str, options: dict[str, Any] | None = None) -> dict[str, Any]:
         list_id = self._validate_list_id(list_id)
@@ -200,10 +185,7 @@ class SubscriberListsApi:
         encoded_options = urlencode_query(options or {})
         url = self.__subscriber_list_detail_url(list_id)
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
-        resp = self.config.request("DELETE", url, "")
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return {"success": True, "status_code": resp.status_code}
+        return self.config.request_delete(url)
 
     def broadcast(self, broadcast_instance: SubscriberListBroadcast) -> dict[str, Any]:
         if not isinstance(broadcast_instance, SubscriberListBroadcast):
@@ -245,18 +227,15 @@ class SubscriberListsApi:
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
         # --
         payload: dict[str, Any] = {}
-        resp = self.config.request("POST", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("POST", url, payload)
 
-    def _validate_version_id(self, version_id: Any) -> str:
+    def _validate_version_id(self, version_id: object) -> str:
         if not isinstance(version_id, (str,)):
             raise SuprsendValidationError("version_id must be a string")
-        version_id = version_id.strip()
-        if not version_id:
+        cleaned = version_id.strip()
+        if not cleaned:
             raise SuprsendValidationError("missing version_id")
-        return cast(str, version_id)
+        return cleaned
 
     def __subscriber_list_url_with_version(self, list_id: str, version_id: str) -> str:
         list_id = str(list_id).strip()
@@ -273,10 +252,7 @@ class SubscriberListsApi:
         encoded_options = urlencode_query(options or {})
         url = self.__subscriber_list_url_with_version(list_id, version_id)
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def add_to_version(
         self, list_id: str, version_id: str, distinct_ids: list[str], options: dict[str, Any] | None = None
@@ -293,10 +269,7 @@ class SubscriberListsApi:
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
         # --
         payload = {"distinct_ids": distinct_ids}
-        resp = self.config.request("POST", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("POST", url, payload)
 
     def remove_from_version(
         self, list_id: str, version_id: str, distinct_ids: list[str], options: dict[str, Any] | None = None
@@ -313,10 +286,7 @@ class SubscriberListsApi:
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
         # --
         payload = {"distinct_ids": distinct_ids}
-        resp = self.config.request("POST", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("POST", url, payload)
 
     def finish_sync(self, list_id: str, version_id: str, options: dict[str, Any] | None = None) -> dict[str, Any]:
         list_id = self._validate_list_id(list_id)
@@ -327,10 +297,7 @@ class SubscriberListsApi:
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
         #
         payload: dict[str, Any] = {}
-        resp = self.config.request("PATCH", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("PATCH", url, payload)
 
     def delete_version(self, list_id: str, version_id: str, options: dict[str, Any] | None = None) -> dict[str, Any]:
         list_id = self._validate_list_id(list_id)
@@ -340,7 +307,4 @@ class SubscriberListsApi:
         url = self.__subscriber_list_url_with_version(list_id, version_id)
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
         # --
-        resp = self.config.request("DELETE", url, "")
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return {"success": True, "status_code": resp.status_code}
+        return self.config.request_delete(url)

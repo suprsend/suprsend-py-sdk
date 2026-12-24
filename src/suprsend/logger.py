@@ -1,6 +1,9 @@
 import logging
 import sys
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from requests import Response
 
 LIBRARY_LOGGER_NAME = "suprsend"
 ss_logger = logging.getLogger(LIBRARY_LOGGER_NAME)
@@ -73,7 +76,7 @@ def log_http_exchange(
     url: str,
     req_headers: dict[str, Any] | None = None,
     req_body: Any = None,
-    resp: Any = None,
+    resp: "Response | None" = None,
     error: BaseException | None = None,
 ) -> None:
     if not ss_logger.isEnabledFor(logging.DEBUG):

@@ -1,7 +1,7 @@
 import json
 import platform
 from datetime import datetime, timezone
-from typing import Any, NotRequired, TypedDict, cast
+from typing import Any, NotRequired, Self, TypedDict
 from warnings import warn
 
 import requests
@@ -11,7 +11,7 @@ from .brand import BrandsApi
 from .constants import DEFAULT_URL, HEADER_DATE_FMT
 from .event import Event, EventCollector
 from .events_bulk import BulkEventsFactory
-from .exception import InputValueError, SuprsendConfigError
+from .exception import InputValueError, SuprsendAPIException, SuprsendConfigError
 from .logger import log_http_exchange, set_logging
 from .messages_api import MessagesApi
 from .objects_api import ObjectsApi
@@ -35,57 +35,57 @@ class AppInfo(TypedDict):
 def _format_app_info(info: AppInfo | None) -> str:
     if not info or not info.get("name"):
         return ""
-    str = info["name"]
+    result = info["name"]
     if info.get("version"):
-        str += "/%s" % (info["version"],)
-    return str
+        result += "/%s" % (info["version"],)
+    return result
 
 
 class UserAgentBuilder(TypedDict):
     sdk: str
     sdk_version: str
     lang: str
-    lang_version: str | None
+    lang_version: NotRequired[str | None]
     # server, android, ios, react-native, flutter, browser, macos
     platform: str
     # environment: web/mobile/desktop
-    environment: str | None
+    environment: NotRequired[str | None]
     # linux / darwin / windows / android / ios
-    os: str | None
-    os_version: str | None
+    os: NotRequired[str | None]
+    os_version: NotRequired[str | None]
     # app_info: optional, can be set by user
-    app_info: AppInfo | None
+    app_info: NotRequired[AppInfo | None]
     # for mobile only (e.g "Pixel 8")
-    device_model: str | None
+    device_model: NotRequired[str | None]
     # For browser (js-sdk only)
-    browser: str | None  # chrome/firebox/safari
-    browser_version: str | None
+    browser: NotRequired[str | None]  # chrome/firebox/safari
+    browser_version: NotRequired[str | None]
 
-    @classmethod  # type: ignore[misc]  # runtime classmethod on a TypedDict
-    def build_user_agent(cls, app_info: AppInfo | None) -> tuple[str, str]:
-        try:
-            uname = platform.uname()
-            _os, _os_version = (uname.system or "").lower(), (uname.release or "").lower()
-        except Exception:
-            _os, _os_version = "(disabled)", "(disabled)"
-        ins = cls(
-            sdk="suprsend-py-sdk",
-            sdk_version=__version__,
-            lang="python",
-            lang_version=platform.python_version(),
-            platform="server",
-            os=_os,
-            os_version=_os_version,
-            app_info=app_info,
-        )
-        cua = json.dumps(ins)
-        # ---
-        user_agent = "suprsend-py-sdk/{} (python/{}; {})".format(ins["sdk_version"], ins["lang_version"], ins["os"])
-        app_info_str = _format_app_info(app_info)
-        if app_info_str:
-            user_agent += f" ({app_info_str})"
-        # ---
-        return user_agent, cua
+
+def _build_user_agent(app_info: AppInfo | None) -> tuple[str, str]:
+    try:
+        uname = platform.uname()
+        _os, _os_version = (uname.system or "").lower(), (uname.release or "").lower()
+    except Exception:
+        _os, _os_version = "(disabled)", "(disabled)"
+    ins: UserAgentBuilder = {
+        "sdk": "suprsend-py-sdk",
+        "sdk_version": __version__,
+        "lang": "python",
+        "lang_version": platform.python_version(),
+        "platform": "server",
+        "os": _os,
+        "os_version": _os_version,
+        "app_info": app_info,
+    }
+    cua = json.dumps(ins)
+    # ---
+    user_agent = "suprsend-py-sdk/{} (python/{}; {})".format(ins["sdk_version"], ins["lang_version"], ins["os"])
+    app_info_str = _format_app_info(app_info)
+    if app_info_str:
+        user_agent += f" ({app_info_str})"
+    # ---
+    return user_agent, cua
 
 
 class Suprsend:
@@ -128,7 +128,7 @@ class Suprsend:
         debug: bool = False,
         app_info: AppInfo | None = None,
         **kwargs: Any,
-    ) -> "Suprsend":
+    ) -> Self:
         """
         Authenticate with an HTTP API Key (Bearer token).
 
@@ -169,9 +169,7 @@ class Suprsend:
 
     def __do_init(self, *, base_url: str | None, debug: bool, app_info: AppInfo | None, **kwargs: Any) -> None:
         #
-        self.user_agent, self.client_user_agent = UserAgentBuilder.build_user_agent(  # type: ignore[attr-defined]
-            app_info
-        )
+        self.user_agent, self.client_user_agent = _build_user_agent(app_info)
         #
         self.base_url = self.__get_base_url(base_url)
         # ---
@@ -215,9 +213,9 @@ class Suprsend:
 
     def workspace_identifier(self) -> str:
         if self.auth_method == "ws_key_secret":
-            return cast(str, self.workspace_key)
+            return self.workspace_key or ""
         elif self.auth_method == "api_key":
-            return cast(str, self.workspace_uid)
+            return self.workspace_uid or ""
         else:
             return ""
 
@@ -231,8 +229,10 @@ class Suprsend:
     def prepare_request(self, method: str, url: str, body: Any = None) -> tuple[dict[str, Any], str]:
         headers = self.default_headers()
         if self.auth_method == "ws_key_secret":
+            if not self.workspace_secret:
+                raise SuprsendConfigError("Missing workspace_secret")
             headers["Date"] = datetime.now(timezone.utc).strftime(HEADER_DATE_FMT)
-            content_txt, sig = get_request_signature(url, method, body, headers, cast(str, self.workspace_secret))
+            content_txt, sig = get_request_signature(url, method, body, headers, self.workspace_secret)
             headers["Authorization"] = "{}:{}".format(self.workspace_key, sig)
         elif self.auth_method == "api_key":
             if method == "GET" or body == "" or body is None:
@@ -258,6 +258,19 @@ class Suprsend:
             raise
         log_http_exchange(method_u, url, headers, content_txt, resp=resp)
         return resp
+
+    def request_json(self, method: str, url: str, body: Any = None) -> dict[str, Any]:
+        resp = self.request(method, url, body)
+        if resp.status_code >= 400:
+            raise SuprsendAPIException(resp)
+        data: dict[str, Any] = resp.json()
+        return data
+
+    def request_delete(self, url: str, body: Any = "") -> dict[str, Any]:
+        resp = self.request("DELETE", url, body)
+        if resp.status_code >= 400:
+            raise SuprsendAPIException(resp)
+        return {"success": True, "status_code": resp.status_code}
 
     @staticmethod
     def __get_base_url(base_url: str | None) -> str:

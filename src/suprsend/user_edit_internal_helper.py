@@ -248,26 +248,26 @@ class _UserEditInternalHelper:
 
     # ------------------------ Webpush
 
-    def _add_webpush(self, value: Any, provider: str | None, caller: str) -> None:
+    def _add_webpush(self, value: dict[str, Any], provider: str | None, caller: str) -> None:
         self.__dict_append[IDENT_KEY_WEBPUSH] = value
         self.__dict_append[KEY_ID_PROVIDER] = provider
 
-    def _remove_webpush(self, value: Any, provider: str | None, caller: str) -> None:
+    def _remove_webpush(self, value: dict[str, Any], provider: str | None, caller: str) -> None:
         self.__dict_remove[IDENT_KEY_WEBPUSH] = value
         self.__dict_remove[KEY_ID_PROVIDER] = provider
 
     # ------------------------ Slack
 
-    def _add_slack(self, value: Any, caller: str) -> None:
+    def _add_slack(self, value: dict[str, Any], caller: str) -> None:
         self.__dict_append[IDENT_KEY_SLACK] = value
 
-    def _remove_slack(self, value: Any, caller: str) -> None:
+    def _remove_slack(self, value: dict[str, Any], caller: str) -> None:
         self.__dict_remove[IDENT_KEY_SLACK] = value
 
     # ------------------------ MS Teams
 
-    def _add_ms_teams(self, value: Any, caller: str) -> None:
+    def _add_ms_teams(self, value: dict[str, Any], caller: str) -> None:
         self.__dict_append[IDENT_KEY_MS_TEAMS] = value
 
-    def _remove_ms_teams(self, value: Any, caller: str) -> None:
+    def _remove_ms_teams(self, value: dict[str, Any], caller: str) -> None:
         self.__dict_remove[IDENT_KEY_MS_TEAMS] = value

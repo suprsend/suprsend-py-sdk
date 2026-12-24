@@ -33,7 +33,7 @@ class SuprsendAPIException(SuprsendError):
             try:
                 rjson = response.json()
                 err_msg = rjson.get("message") or rjson.get("detail")
-            except:
+            except Exception:
                 err_msg = response.text
         else:
             err_msg = response.text

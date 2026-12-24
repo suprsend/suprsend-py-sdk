@@ -1,7 +1,7 @@
 import builtins
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
-from .exception import SuprsendAPIException, SuprsendValidationError
+from .exception import SuprsendValidationError
 from .utils import urlencode_query
 
 if TYPE_CHECKING:
@@ -29,10 +29,7 @@ class MessagesApi:
         params = self.__build_list_params(options or {})
         encoded_params = urlencode_query(params, doseq=True)
         url = "{}{}".format(self.__list_url, ("?{}".format(encoded_params) if encoded_params else ""))
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def bulk_update(self, messages: builtins.list[dict[str, Any]]) -> dict[str, Any]:
         """
@@ -46,10 +43,7 @@ class MessagesApi:
                 raise SuprsendValidationError("messages[{}]: missing action".format(i))
         payload = {"messages": messages}
         url = self.__bulk_patch_url
-        resp = self.config.request("PATCH", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("PATCH", url, payload)
 
     # def _validate_message_id(self, message_id: str) -> str:
     #     if not message_id or not isinstance(message_id, str) or not message_id.strip():

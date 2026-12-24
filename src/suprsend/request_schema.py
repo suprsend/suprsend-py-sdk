@@ -1,16 +1,15 @@
 import json
 import os
-from typing import Any
 
 import jsonschema
 
 from .exception import SuprsendInvalidSchema, SuprsendMissingSchema
 
 # Cached json schema
-__JSON_SCHEMAS: dict[str, Any] = dict()
+__JSON_SCHEMAS: dict[str, jsonschema.Draft7Validator] = {}
 
 
-def _get_schema_validator(schema_name: str) -> Any:
+def _get_schema_validator(schema_name: str) -> jsonschema.Draft7Validator:
     schema_body = __JSON_SCHEMAS.get(schema_name)
     if not schema_body:
         schema_body = __load_json_schema(schema_name)
@@ -18,7 +17,7 @@ def _get_schema_validator(schema_name: str) -> Any:
     return schema_body
 
 
-def __load_json_schema(schema_name: str) -> Any:
+def __load_json_schema(schema_name: str) -> jsonschema.Draft7Validator:
     here = os.path.dirname(os.path.abspath(__file__))
     rel_path = "request_json/{}.json".format(schema_name)
     file_path = os.path.join(here, rel_path)

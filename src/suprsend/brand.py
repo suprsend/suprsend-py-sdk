@@ -1,6 +1,5 @@
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
-from .exception import SuprsendAPIException
 from .utils import urlencode_path_param, urlencode_query
 
 if TYPE_CHECKING:
@@ -32,10 +31,7 @@ class BrandsApi:
         #
         url = f"{self.list_url}?{encoded_params}"
         # ---
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def detail_url(self, brand_id: str) -> str:
         brand_id = str(brand_id).strip()
@@ -46,16 +42,10 @@ class BrandsApi:
     def get(self, brand_id: str) -> dict[str, Any]:
         url = self.detail_url(brand_id)
         # ---
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def upsert(self, brand_id: str, brand_payload: dict[str, Any]) -> dict[str, Any]:
         url = self.detail_url(brand_id)
         # ---
         brand_payload = brand_payload or {}
-        resp = self.config.request("POST", url, brand_payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("POST", url, brand_payload)

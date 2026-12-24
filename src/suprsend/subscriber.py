@@ -1,7 +1,7 @@
 import time
 import uuid
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, overload
 
 from .constants import (
     IDENTITY_SINGLE_EVENT_MAX_APPARENT_SIZE_IN_BYTES,
@@ -16,6 +16,8 @@ from .utils import (
 
 if TYPE_CHECKING:
     from .sdkinstance import Suprsend
+
+_UNSET = object()
 
 
 class SubscriberFactory:
@@ -95,7 +97,6 @@ class Subscriber:
         if self.__errors:
             msg = f"[distinct_id: {self.distinct_id}]" + "\n".join(self.__errors)
             self.__warnings_list.append(msg)
-            err_msg = f"ERROR: {msg}"
             if is_part_of_bulk:
                 # print on console in case of bulk-api
                 ss_logger.error("validate_body error. %s", msg)
@@ -147,11 +148,17 @@ class Subscriber:
         if resp["event"]:
             self.user_operations.append(resp["event"])
 
-    def append(self, arg1: str | dict[str, Any], arg2: Any = None) -> None:
+    @overload
+    def append(self, arg1: str, arg2: Any) -> None: ...
+
+    @overload
+    def append(self, arg1: dict[str, Any]) -> None: ...
+
+    def append(self, arg1: str | dict[str, Any], arg2: Any = _UNSET) -> None:
         """
         Usage:
         1. append(k, v)
-        2. append({k1: v1, k2, v2})
+        2. append({k1: v1, k2: v2})
 
         :param arg1: one of [str, dict]
         :param arg2: required if arg1 is string
@@ -162,7 +169,7 @@ class Subscriber:
             self.__errors.append(f"[{caller}] arg1 must be either string or a dict")
             return
         if isinstance(arg1, (str,)):
-            if arg2 is None:
+            if arg2 is _UNSET:
                 self.__errors.append(f"[{caller}] if arg1 is a string, then arg2 must be passed")
                 return
             else:
@@ -174,10 +181,16 @@ class Subscriber:
             # --
             self._collect_event()
 
-    def set(self, arg1: str | dict[str, Any], arg2: Any = None) -> None:
+    @overload
+    def set(self, arg1: str, arg2: Any) -> None: ...
+
+    @overload
+    def set(self, arg1: dict[str, Any]) -> None: ...
+
+    def set(self, arg1: str | dict[str, Any], arg2: Any = _UNSET) -> None:
         """
         1. set(k, v)
-        2. set({k1: v1, k2, v2})
+        2. set({k1: v1, k2: v2})
 
         :param arg1: required, one of  [str, dict]
         :param arg2: required if arg1 is str
@@ -188,7 +201,7 @@ class Subscriber:
             self.__errors.append(f"[{caller}] arg1 must be String or a dict")
             return
         if isinstance(arg1, (str,)):
-            if arg2 is None:
+            if arg2 is _UNSET:
                 self.__errors.append(f"[{caller}] if arg1 is a string, then arg2 must be passed")
                 return
             else:
@@ -200,10 +213,16 @@ class Subscriber:
             # --
             self._collect_event()
 
-    def set_once(self, arg1: str | dict[str, Any], arg2: Any = None) -> None:
+    @overload
+    def set_once(self, arg1: str, arg2: Any) -> None: ...
+
+    @overload
+    def set_once(self, arg1: dict[str, Any]) -> None: ...
+
+    def set_once(self, arg1: str | dict[str, Any], arg2: Any = _UNSET) -> None:
         """
         1. set_once(k, v)
-        2. set_once({k1: v1, k2, v2})
+        2. set_once({k1: v1, k2: v2})
 
         :param arg1: required, one of  [str, dict]
         :param arg2: required if arg1 is str
@@ -214,7 +233,7 @@ class Subscriber:
             self.__errors.append(f"[{caller}] arg1 must be String or a dict")
             return
         if isinstance(arg1, (str,)):
-            if arg2 is None:
+            if arg2 is _UNSET:
                 self.__errors.append(f"[{caller}] if arg1 is a string, then arg2 must be passed")
                 return
             else:
@@ -226,10 +245,20 @@ class Subscriber:
             # --
             self._collect_event()
 
-    def increment(self, arg1: str | dict[str, Any], arg2: Any = None) -> None:
+    @overload
+    def increment(self, arg1: str, arg2: int | float) -> None: ...
+
+    @overload
+    def increment(self, arg1: dict[str, int] | dict[str, float] | dict[str, int | float]) -> None: ...
+
+    def increment(
+        self,
+        arg1: str | dict[str, int] | dict[str, float] | dict[str, int | float],
+        arg2: int | float | None = None,
+    ) -> None:
         """
         1. increment(k, v)
-        2. increment({k1: v1, k2, v2})
+        2. increment({k1: v1, k2: v2})
 
         :param arg1: required, one of  [str, dict]
         :param arg2: required if arg1 is str
@@ -252,11 +281,17 @@ class Subscriber:
             # --
             self._collect_event()
 
-    def remove(self, arg1: str | dict[str, Any], arg2: Any = None) -> None:
+    @overload
+    def remove(self, arg1: str, arg2: Any) -> None: ...
+
+    @overload
+    def remove(self, arg1: dict[str, Any]) -> None: ...
+
+    def remove(self, arg1: str | dict[str, Any], arg2: Any = _UNSET) -> None:
         """
         Usage:
         1. remove(k, v)
-        2. remove({k1: v1, k2, v2})
+        2. remove({k1: v1, k2: v2})
 
         :param arg1: one of [str, dict]
         :param arg2: required if arg1 is string
@@ -267,7 +302,7 @@ class Subscriber:
             self.__errors.append(f"[{caller}] arg1 must be either string or a dict")
             return
         if isinstance(arg1, (str,)):
-            if arg2 is None:
+            if arg2 is _UNSET:
                 self.__errors.append(f"[{caller}] if arg1 is a string, then arg2 must be passed")
                 return
             else:

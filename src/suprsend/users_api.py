@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any, cast, overload
+from typing import TYPE_CHECKING, Any, overload
 
 from .exception import SuprsendAPIException, SuprsendValidationError
 from .user_edit import UserEdit
@@ -19,10 +19,7 @@ class UsersApi:
         encoded_options = urlencode_query(options or {})
         url = "{}{}".format(self.list_url, (f"?{encoded_options}" if encoded_options else ""))
         # ---
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def _validate_distinct_id(self, distinct_id: str) -> str:
         if not distinct_id or not isinstance(distinct_id, (str,)) or not distinct_id.strip():
@@ -38,10 +35,7 @@ class UsersApi:
         url = self.detail_url(distinct_id)
         encoded_options = urlencode_query(options or {})
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def upsert(
         self, distinct_id: str, payload: dict[str, Any] | None = None, options: dict[str, Any] | None = None
@@ -51,10 +45,7 @@ class UsersApi:
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
         # ---
         payload = payload or {}
-        resp = self.config.request("POST", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("POST", url, payload)
 
     def async_edit(self, edit_instance: UserEdit) -> dict[str, Any]:
         if not edit_instance:
@@ -100,7 +91,6 @@ class UsersApi:
         else:
             distinct_id = edit_ins_or_distinct_id
             payload = edit_payload or {}
-            url = self.detail_url(distinct_id)
             if tenant_id:
                 url = self.detail_url_for_tenant(distinct_id, tenant_id)
             else:
@@ -108,27 +98,18 @@ class UsersApi:
         # ----
         encoded_options = urlencode_query(options or {})
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
-        resp = self.config.request("PATCH", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("PATCH", url, payload)
 
     def merge(self, distinct_id: str, from_user_id: str) -> dict[str, Any]:
         url = "{}merge/".format(self.detail_url(distinct_id))
         payload = {"from_user_id": from_user_id}
         # ---
-        resp = self.config.request("POST", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("POST", url, payload)
 
     def delete(self, distinct_id: str) -> dict[str, Any]:
         url = self.detail_url(distinct_id)
         # ---
-        resp = self.config.request("DELETE", url, "")
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return {"success": True, "status_code": resp.status_code}
+        return self.config.request_delete(url)
 
     def bulk_delete(self, payload: dict[str, Any]) -> dict[str, Any]:
         """
@@ -138,10 +119,7 @@ class UsersApi:
         """
         payload = payload or {}
         url = self.bulk_url
-        resp = self.config.request("DELETE", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return {"success": True, "status_code": resp.status_code}
+        return self.config.request_delete(url, payload)
 
     # ----------- Linked Tenant APIs ----------
 
@@ -150,10 +128,7 @@ class UsersApi:
         url = "{}associated_tenant/{}".format(
             self.detail_url(distinct_id), (f"?{encoded_options}" if encoded_options else "")
         )
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def _validate_tenant_id(self, tenant_id: str) -> str:
         if not tenant_id or not isinstance(tenant_id, (str,)) or not tenant_id.strip():
@@ -169,10 +144,7 @@ class UsersApi:
         url = self.detail_url_for_tenant(distinct_id, tenant_id)
         encoded_options = urlencode_query(options or {})
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def upsert_for_tenant(
         self,
@@ -186,17 +158,11 @@ class UsersApi:
         url = "{}{}".format(url, (f"?{encoded_options}" if encoded_options else ""))
         # ---
         payload = payload or {}
-        resp = self.config.request("POST", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("POST", url, payload)
 
     def unlink_tenant(self, distinct_id: str, tenant_id: str) -> dict[str, Any]:
         url = self.detail_url_for_tenant(distinct_id, tenant_id)
-        resp = self.config.request("DELETE", url, "")
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return {"success": True, "status_code": resp.status_code}
+        return self.config.request_delete(url)
 
     # ---------------------
 
@@ -204,19 +170,13 @@ class UsersApi:
         encoded_options = urlencode_query(options or {})
         _detail_url = self.detail_url(distinct_id)
         url = "{}subscribed_to/object/{}".format(_detail_url, (f"?{encoded_options}" if encoded_options else ""))
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def get_lists_subscribed_to(self, distinct_id: str, options: dict[str, Any] | None = None) -> dict[str, Any]:
         encoded_options = urlencode_query(options or {})
         _detail_url = self.detail_url(distinct_id)
         url = "{}subscribed_to/list/{}".format(_detail_url, (f"?{encoded_options}" if encoded_options else ""))
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def get_edit_instance(self, distinct_id: str, tenant_id: str | None = None) -> UserEdit:
         distinct_id = self._validate_distinct_id(distinct_id)
@@ -235,10 +195,7 @@ class UsersApi:
         encoded_options = urlencode_query(options or {})
         url = "{}preference/{}".format(_detail_url, (f"?{encoded_options}" if encoded_options else ""))
         # ----
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def update_global_channels_preference(
         self, distinct_id: str, payload: dict[str, Any], options: dict[str, Any] | None = None
@@ -260,10 +217,7 @@ class UsersApi:
         )
         # ----
         payload = payload or {}
-        resp = self.config.request("PATCH", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("PATCH", url, payload)
 
     def get_category_preference(
         self, distinct_id: str, category: str, options: dict[str, Any] | None = None
@@ -280,10 +234,7 @@ class UsersApi:
             _detail_url, category_encoded, (f"?{encoded_options}" if encoded_options else "")
         )
         # ----
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def update_category_preference(
         self, distinct_id: str, category: str, payload: dict[str, Any], options: dict[str, Any] | None = None
@@ -301,7 +252,4 @@ class UsersApi:
         )
         # ----
         payload = payload or {}
-        resp = self.config.request("PATCH", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("PATCH", url, payload)

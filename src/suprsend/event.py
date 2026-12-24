@@ -1,6 +1,6 @@
 import time
 import uuid
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from .attachment import get_attachment_json
 from .constants import (
@@ -41,13 +41,10 @@ class Event:
     ) -> None:
         self.distinct_id = distinct_id
         self.event_name = event_name
-        self.properties = properties
+        self.properties: dict[str, Any] = {} if properties is None else properties
         self.idempotency_key = idempotency_key
         self.tenant_id = tenant_id
         self.brand_id = brand_id
-        # default values
-        if self.properties is None:
-            self.properties = {}
 
     def __validate_distinct_id(self) -> None:
         if not isinstance(self.distinct_id, (str,)):
@@ -107,7 +104,7 @@ class Event:
             "event": self.event_name,
             "env": config.workspace_identifier(),
             "distinct_id": self.distinct_id,
-            "properties": {**cast(dict[str, Any], self.properties), **super_props},
+            "properties": {**self.properties, **super_props},
         }
         if self.idempotency_key:
             event_dict["$idempotency_key"] = self.idempotency_key

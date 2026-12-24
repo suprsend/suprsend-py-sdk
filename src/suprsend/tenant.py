@@ -1,6 +1,6 @@
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
-from .exception import SuprsendAPIException, SuprsendValidationError
+from .exception import SuprsendValidationError
 from .utils import urlencode_path_param, urlencode_query
 
 if TYPE_CHECKING:
@@ -32,18 +32,15 @@ class TenantsApi:
         #
         url = f"{self.list_url}?{encoded_params}"
         # ---
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
-    def _validate_tenant_id(self, tenant_id: Any) -> str:
+    def _validate_tenant_id(self, tenant_id: object) -> str:
         if not isinstance(tenant_id, (str,)):
             raise SuprsendValidationError("tenant_id must be a string")
-        tenant_id = tenant_id.strip()
-        if not tenant_id:
+        cleaned = tenant_id.strip()
+        if not cleaned:
             raise SuprsendValidationError("missing tenant_id")
-        return cast(str, tenant_id)
+        return cleaned
 
     def detail_url(self, tenant_id: str) -> str:
         tenant_id_encoded = urlencode_path_param(tenant_id)
@@ -54,29 +51,20 @@ class TenantsApi:
         tenant_id = self._validate_tenant_id(tenant_id)
         url = self.detail_url(tenant_id)
         # ---
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def upsert(self, tenant_id: str, tenant_payload: dict[str, Any]) -> dict[str, Any]:
         tenant_id = self._validate_tenant_id(tenant_id)
         url = self.detail_url(tenant_id)
         # ---
         tenant_payload = tenant_payload or {}
-        resp = self.config.request("POST", url, tenant_payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("POST", url, tenant_payload)
 
     def delete(self, tenant_id: str) -> dict[str, Any]:
         tenant_id = self._validate_tenant_id(tenant_id)
         url = self.detail_url(tenant_id)
         # ---
-        resp = self.config.request("DELETE", url, "")
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return {"success": True, "status_code": resp.status_code}
+        return self.config.request_delete(url)
 
     def list_preference_categories(self, tenant_id: str, options: dict[str, Any] | None = None) -> dict[str, Any]:
         """
@@ -89,10 +77,7 @@ class TenantsApi:
             self.detail_url(tenant_id), (f"?{encoded_options}" if encoded_options else "")
         )
         # -----
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def get_preference_category(
         self, tenant_id: str, category: str, options: dict[str, Any] | None = None
@@ -108,10 +93,7 @@ class TenantsApi:
             self.detail_url(tenant_id), category_encoded, (f"?{encoded_options}" if encoded_options else "")
         )
         # -----
-        resp = self.config.request("GET", url, None)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("GET", url)
 
     def update_preference_category(
         self, tenant_id: str, category: str, payload: dict[str, Any], options: dict[str, Any] | None = None
@@ -138,7 +120,4 @@ class TenantsApi:
         )
         # -----
         payload = payload or {}
-        resp = self.config.request("PATCH", url, payload)
-        if resp.status_code >= 400:
-            raise SuprsendAPIException(resp)
-        return cast(dict[str, Any], resp.json())
+        return self.config.request_json("PATCH", url, payload)
